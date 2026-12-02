@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>breakinggood</title>
+<style>
+body{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+main{max-width:860px;margin:0 auto;padding:48px 24px}
+h1{font-size:2rem;margin:0 0 8px}
+.desc{color:#9da7b3;font-size:1.1rem;margin:0 0 8px}
+.forknote{background:#1c2129;border:1px solid #30363d;border-radius:8px;padding:10px 14px;color:#9da7b3;font-size:.9rem;margin:16px 0}
+.forknote a{color:#6ea8fe}
+article{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:24px 28px;margin-top:20px}
+article h1,article h2,article h3{margin-top:1.2em}
+article a{color:#6ea8fe}
+article img{max-width:100%}
+article pre{background:#0d1117;padding:12px;border-radius:8px;overflow-x:auto}
+article code{background:#1c2129;padding:2px 6px;border-radius:4px;font-size:.9em}
+article pre code{background:none;padding:0}
+footer{margin-top:28px;font-size:.95rem}
+footer a{color:#6ea8fe;text-decoration:none;border:1px solid #30363d;border-radius:8px;padding:10px 16px;display:inline-block}
+</style></head><body><main>
+<h1>breakinggood</h1>
+<p class="desc">One command. Any URL. Cloned, reverse-engineered, running.</p>
+<div class="forknote">This is a fork of <a href="https://github.com/eklavya2201/breakinggood">eklavya2201/breakinggood</a>, kept for reference and contributions. It is not an original project.</div>
+<article><h1>breakinggood</h1>
+<p>Give it a URL. It figures out the rest.</p>
+<pre class="notranslate"><code class="notranslate">npx breakinggood https://github.com/someone/some-app     # clone it, set it up, run it
+npx breakinggood https://some-website.com                # rebuild it as code, run it
+</code></pre>
+<p><a target="_blank" rel="noopener noreferrer" href="docs/demo.gif"><img src="docs/demo.gif" alt="npx breakinggood https://tailwindcss.com, start to finish" style="max-width: 100%;"></a></p>
+<p>I made this because every time I found an interesting repo I spent twenty minutes<br>
+reading the README, guessing the package manager, copying <code class="notranslate">.env.example</code>, and<br>
+wondering whether <code class="notranslate">npm install</code> was about to run something nasty. And every time<br>
+I saw a nice landing page I wanted to know how it was put together without<br>
+opening devtools for an hour.</p>
+<p>So now it's one command.</p>
+<p>Here's <code class="notranslate">npx breakinggood https://news.ycombinator.com</code>, untouched. Left is the<br>
+real page, right is the React project it wrote and started, about four minutes<br>
+later:</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>original</th>
+<th>clone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="docs/hn-original.png"><img src="docs/hn-original.png" alt="Hacker News" style="max-width: 100%;"></a></td>
+<td><a target="_blank" rel="noopener noreferrer" href="docs/hn-clone.png"><img src="docs/hn-clone.png" alt="the rebuilt one" style="max-width: 100%;"></a></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p>And a harder one, <code class="notranslate">npx breakinggood https://tailwindcss.com</code> — a long marketing<br>
+page with 40 images and 9 API calls. It came back as 8 components, ~700 lines:</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>original</th>
+<th>clone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="docs/tailwind-original.png"><img src="docs/tailwind-original.png" alt="tailwindcss.com" style="max-width: 100%;"></a></td>
+<td><a target="_blank" rel="noopener noreferrer" href="docs/tailwind-clone.png"><img src="docs/tailwind-clone.png" alt="the rebuilt one" style="max-width: 100%;"></a></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h2>What it actually does</h2>
+<p><strong>For a repo</strong> (GitHub, GitLab, Bitbucket, Codeberg, or any <code class="notranslate">.git</code> URL):</p>
+<ol>
+<li>Shallow clone.</li>
+<li>Work out the stack — Node (npm/pnpm/yarn/bun), Python, Go, Rust, Ruby, PHP,<br>
+Java, .NET, Docker Compose, or plain static HTML. If the heuristics aren't<br>
+sure and you have an AI key set, it hands the README and file tree to the<br>
+model and asks for the exact install/run commands.</li>
+<li><strong>Read the dependencies before running them.</strong> It checks the lockfile for<br>
+packages that run install scripts (and aren't the usual suspects like<br>
+<code class="notranslate">esbuild</code> or <code class="notranslate">sharp</code>), packages pulled from outside the public registry,<br>
+direct dependencies published in the last 90 days, <code class="notranslate">curl | bash</code> in<br>
+lifecycle hooks, obfuscated blobs in the source, and whether the repo ships a<br>
+real <code class="notranslate">.env</code>. Anything high-risk and it stops to ask you.</li>
+<li>Copy <code class="notranslate">.env.example</code> to <code class="notranslate">.env</code>, fill the <code class="notranslate">*_SECRET</code> / <code class="notranslate">JWT_*</code> style keys with<br>
+random values, and print a table of the ones you'll have to fill in yourself.</li>
+<li>Install, start the dev server, watch the output for a <code class="notranslate">localhost:</code> URL, open<br>
+your browser. Ctrl+C kills the whole process tree.</li>
+</ol>
+<p><strong>For a website:</strong></p>
+<ol>
+<li>Open it in your own installed Chrome or Edge, headless (so there's no 150 MB<br>
+Chromium download). Dismiss the cookie banner, scroll to the bottom to trigger<br>
+lazy loading.</li>
+<li>Capture: full-page screenshots at 1440px and 390px, a cleaned-up DOM, the<br>
+fonts/colours/radii/type-scale it actually uses (from computed styles, not<br>
+the CSS), the semantic outline, the images, and every XHR/fetch call the page<br>
+made along with the JSON it got back.</li>
+<li>Hand all of that to the model and ask for a Vite + React + Tailwind v4<br>
+project that matches, plus a tiny dependency-free mock server that replays<br>
+the captured API responses. So the clone fetches data the same way the real<br>
+thing did.</li>
+<li><code class="notranslate">npm install</code>, <code class="notranslate">npm run dev</code>, open the browser.</li>
+</ol>
+<p>The capture is saved in <code class="notranslate">.breakinggood/</code> inside the project, so you can look at<br>
+what it saw even if you don't like what it built.</p>
+<h2>AI providers</h2>
+<p>Site mode needs a model. Repo mode works without one; it just gets smarter with<br>
+one. Whatever key you have is picked up automatically:</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>env var</th>
+<th>provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="notranslate">ANTHROPIC_API_KEY</code></td>
+<td>Claude (default model <code class="notranslate">claude-opus-5-5</code>)</td>
+</tr>
+<tr>
+<td><code class="notranslate">OPENAI_API_KEY</code></td>
+<td>OpenAI</td>
+</tr>
+<tr>
+<td><code class="notranslate">GROQ_API_KEY</code></td>
+<td>Groq</td>
+</tr>
+<tr>
+<td><code class="notranslate">OPENROUTER_API_KEY</code></td>
+<td>OpenRouter</td>
+</tr>
+<tr>
+<td><code class="notranslate">GEMINI_API_KEY</code></td>
+<td>Gemini</td>
+</tr>
+<tr>
+<td><code class="notranslate">OLLAMA_HOST</code></td>
+<td>local Ollama (no key, no vision)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p><code class="notranslate">npx breakinggood providers</code> shows what's configured. Override with<br>
+<code class="notranslate">--provider</code> / <code class="notranslate">--model</code>, or <code class="notranslate">BREAKINGGOOD_PROVIDER</code> / <code class="notranslate">BREAKINGGOOD_MODEL</code>.</p>
+<p>Models with vision do a noticeably better job on site mode because they get the<br>
+screenshots. Text-only models get the DOM and tokens and do okay on simple pages.</p>
+<h2>Use it from your coding agent</h2>
+<p>It also runs as an MCP server, so Claude Code, Cursor, Codex or anything else<br>
+that speaks MCP can call it: <code class="notranslate">capture_site</code>, <code class="notranslate">scan_repo</code>, <code class="notranslate">clone_and_prepare</code>.<br>
+Ask your agent "how is linear.app's pricing page built?" or "clone this repo and<br>
+tell me if it's safe to run" and it'll use these.</p>
+<p>Claude Code:</p>
+<pre class="notranslate"><code class="notranslate">claude mcp add breakinggood -- npx -y breakinggood mcp
+</code></pre>
+<p>Cursor / anything with a JSON config:</p>
+<div class="highlight highlight-source-json"><pre class="notranslate">{ <span class="pl-ent">"mcpServers"</span>: { <span class="pl-ent">"breakinggood"</span>: { <span class="pl-ent">"command"</span>: <span class="pl-s"><span class="pl-pds">"</span>npx<span class="pl-pds">"</span></span>, <span class="pl-ent">"args"</span>: [<span class="pl-s"><span class="pl-pds">"</span>-y<span class="pl-pds">"</span></span>, <span class="pl-s"><span class="pl-pds">"</span>breakinggood<span class="pl-pds">"</span></span>, <span class="pl-s"><span class="pl-pds">"</span>mcp<span class="pl-pds">"</span></span>] } } }</pre></div>
+<h2>How it compares</h2>
+<p><a href="https://github.com/firecrawl/open-lovable">open-lovable</a> and<br>
+<a href="https://github.com/abi/screenshot-to-code">screenshot-to-code</a> are web apps you<br>
+paste a URL or image into, and they start from a picture. This is one terminal<br>
+command, it also reads the DOM, the computed styles and the network calls (so the<br>
+clone fetches data the way the original did), it works with any model, and it<br>
+does repositories too.</p>
+<h2>Flags</h2>
+<pre class="notranslate"><code class="notranslate">-d, --dir &lt;path&gt;     where to put it (default: repo name, or &lt;site&gt;-clone)
+-y, --yes            don't ask, just go
+    --no-open        don't open the browser
+    --provider       anthropic | openai | groq | openrouter | gemini | ollama
+    --model          model id
+    --no-ai          repo mode: heuristics only, never call a model
+    --scan-only      repo mode: clone, run the safety scan, stop
+    --sanitize       site mode: swap brand names and logos for placeholders
+    --capture-only   site mode: screenshots + DOM + API capture, no model, stop
+</code></pre>
+<h2>Things to know</h2>
+<ul>
+<li>It runs other people's code on your machine. The scan catches the obvious<br>
+stuff; it is not a sandbox. Read the findings.</li>
+<li>Site mode recreates the structure and style of a public page. The content,<br>
+trademarks and images on that page belong to whoever owns it. Use this to<br>
+learn, prototype, or rebuild your own sites; don't ship someone else's brand.<br>
+<code class="notranslate">--sanitize</code> helps.</li>
+<li>Pages behind logins, heavy bot protection, or that are mostly canvas/WebGL<br>
+won't capture well.</li>
+<li>Node 20+. Git on PATH. For site mode, Chrome or Edge installed (or<br>
+<code class="notranslate">npx playwright install chromium</code>, or <code class="notranslate">BREAKINGGOOD_BROWSER=/path/to/chrome</code>).</li>
+</ul>
+<h2>Troubleshooting</h2>
+<p><strong><code class="notranslate">No Chromium-based browser found. Install Google Chrome or Microsoft Edge, run ...</code></strong> (site mode)<br>
+It looks for Chrome, then Edge, then a Playwright Chromium. Install one, or point it at a browser:</p>
+<pre class="notranslate"><code class="notranslate">npx playwright install chromium
+BREAKINGGOOD_BROWSER=/path/to/chrome npx breakinggood https://example.com
+</code></pre>
+<p>If that path doesn't exist the variable is ignored.</p>
+<p><strong><code class="notranslate">Site &lt;host&gt; returned a bot challenge instead of the requested page (matched "...")</code></strong> (site mode)<br>
+The site answered with HTTP 403/503, or with a challenge page (Cloudflare's markup, or text like "Just a moment", "Checking your browser", "Access denied", "Verify you are human"). A headless browser can't pass that, so pages behind heavy bot protection won't capture. Try a different page of the site.</p>
+<p><strong><code class="notranslate">git is not installed or not on PATH.</code></strong> (repo mode)<br>
+Repo mode runs <code class="notranslate">git clone --depth 1</code>. Install <a href="https://git-scm.com/downloads" rel="nofollow">git</a>, open a new terminal and check that <code class="notranslate">git --version</code> works.</p>
+<p><strong><code class="notranslate">No AI provider configured. Set one of ANTHROPIC_API_KEY, ...</code></strong><br>
+Site mode needs a model. Set one of the keys in <a href="#ai-providers">AI providers</a> and check with <code class="notranslate">npx breakinggood providers</code>. Without a key you can still run:</p>
+<pre class="notranslate"><code class="notranslate">npx breakinggood https://some-website.com --capture-only   # site mode: screenshots, DOM, API calls; no model
+npx breakinggood https://github.com/someone/some-app --no-ai   # repo mode: heuristics only
+</code></pre>
+<p><strong>Port already in use</strong><br>
+breakinggood doesn't pick ports. It starts the project's own dev server and opens the first <code class="notranslate">localhost</code> URL that server prints. Some servers (Vite) move to the next free port and breakinggood opens that one. Others fail, for example with <code class="notranslate">EADDRINUSE</code>, and breakinggood ends with <code class="notranslate">process exited with code 1</code>. Stop whatever holds the port, then run the same command with the same <code class="notranslate">--dir</code> again (an existing folder is reused, not cloned again):</p>
+<pre class="notranslate"><code class="notranslate">lsof -i :3000                    # macOS/Linux: find the PID, then kill &lt;PID&gt;
+netstat -ano | findstr :3000     # Windows: last column is the PID, then taskkill /PID &lt;PID&gt; /F
+</code></pre>
+<p>A site-mode project usually runs its dev server on 5173 and a mock API on 8787.</p>
+<p><strong>Python or Java not found</strong> (<code class="notranslate">spawn python3 ENOENT</code>, <code class="notranslate">spawn mvn ENOENT</code>; on Windows <code class="notranslate">"create .venv" exited with code ...</code>)<br>
+breakinggood runs the project's toolchain but doesn't install it. Python projects use <code class="notranslate">python3 -m venv .venv</code> (<code class="notranslate">python</code> on Windows). Java projects use the repo's <code class="notranslate">mvnw</code>/<code class="notranslate">gradlew</code>, or <code class="notranslate">mvn</code>/<code class="notranslate">gradle</code>. Install Python 3 (on Windows, tick "Add python.exe to PATH") or a JDK with Maven or Gradle, open a new terminal, and check <code class="notranslate">python --version</code> (<code class="notranslate">python3 --version</code> on macOS/Linux), <code class="notranslate">java -version</code> and <code class="notranslate">mvn -v</code>.</p>
+<h2>Hacking on it</h2>
+<pre class="notranslate"><code class="notranslate">git clone https://github.com/eklavya2201/breakinggood
+cd breakinggood
+npm install
+npm run build
+node dist/cli.js https://github.com/expressjs/express --scan-only
+</code></pre>
+<p><code class="notranslate">src/repo/</code> is clone-and-run, <code class="notranslate">src/site/</code> is capture-and-rebuild, <code class="notranslate">src/ai/</code> is<br>
+the provider layer. PRs welcome, especially for stack detection on languages I<br>
+don't use much. See <a href="CONTRIBUTING.md">CONTRIBUTING.md</a> and the<br>
+<a href="https://github.com/eklavya2201/breakinggood/labels/good%20first%20issue">good first issues</a>.</p>
+<p>MIT.</p></article>
+<footer><a href="https://github.com/ZiadtahaM/breakinggood">View on GitHub</a></footer>
+</main></body></html>
